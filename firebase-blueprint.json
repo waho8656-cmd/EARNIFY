@@ -1,0 +1,136 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Private authenticated account document for EARNIFY",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "fullName": { "type": "string", "maxLength": 80 },
+        "username": { "type": "string", "maxLength": 24, "pattern": "^[a-z0-9_]{3,24}$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "photoURL": { "type": "string", "maxLength": 512 },
+        "role": { "type": "string", "enum": ["user", "creator", "business", "moderator", "admin"] },
+        "accountStatus": { "type": "string", "enum": ["active", "deactivated", "suspended", "deletion_requested"] },
+        "emailVerified": { "type": "boolean" },
+        "isAdult18Plus": { "type": "boolean" },
+        "country": { "type": "string", "maxLength": 64 },
+        "language": { "type": "string", "enum": ["en", "bn"] }
+      },
+      "required": ["uid", "fullName", "username", "email", "role", "accountStatus"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public-safe creator and worker profile",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "fullName": { "type": "string", "maxLength": 80 },
+        "username": { "type": "string", "maxLength": 24 },
+        "bio": { "type": "string", "maxLength": 300 },
+        "district": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["uid", "fullName", "username"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Social feed post",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["text", "image", "multi_image", "video", "link"] },
+        "content": { "type": "string", "maxLength": 2000 },
+        "privacy": { "type": "string", "enum": ["public", "followers", "community"] }
+      },
+      "required": ["authorId", "type", "content", "privacy"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "Published digital task funded by a business",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "maxLength": 64 },
+        "paymentPerTaskMinor": { "type": "number" },
+        "totalSlots": { "type": "number" },
+        "fundingVerified": { "type": "boolean" }
+      },
+      "required": ["businessId", "title", "category", "paymentPerTaskMinor", "fundingVerified"]
+    },
+    "WalletAccount": {
+      "title": "WalletAccount",
+      "description": "BDT minor-unit wallet balance",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "currency": { "type": "string", "enum": ["BDT"] },
+        "availableBalanceMinor": { "type": "number" },
+        "pendingBalanceMinor": { "type": "number" },
+        "totalEarnedMinor": { "type": "number" },
+        "totalWithdrawnMinor": { "type": "number" }
+      },
+      "required": ["uid", "currency", "availableBalanceMinor"]
+    },
+    "FinancialLedger": {
+      "title": "FinancialLedger",
+      "description": "Append-only BDT financial ledger",
+      "type": "object",
+      "properties": {
+        "transactionId": { "type": "string", "maxLength": 128 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "amountMinor": { "type": "number" },
+        "currency": { "type": "string", "enum": ["BDT"] },
+        "type": { "type": "string", "maxLength": 48 },
+        "idempotencyKey": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["transactionId", "uid", "amountMinor", "currency", "type", "idempotencyKey"]
+    },
+    "WithdrawalRequest": {
+      "title": "WithdrawalRequest",
+      "description": "BDT payout request via bKash, Nagad, or Bank Transfer",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "method": { "type": "string", "enum": ["bKash", "Nagad", "Bank Transfer"] },
+        "amountMinor": { "type": "number" },
+        "status": { "type": "string", "enum": ["Requested", "Under Review", "Approved", "Processing", "Paid", "Rejected", "Failed"] }
+      },
+      "required": ["uid", "method", "amountMinor", "status"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": { "schema": { "$ref": "#/entities/User" }, "description": "Private user account records" },
+    "/userProfiles/{uid}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Public profile directory" },
+    "/usernames/{username}": { "schema": "object", "description": "Unique username reservation registry" },
+    "/businesses/{businessId}": { "schema": "object", "description": "Registered businesses" },
+    "/businessApplications/{uid}": { "schema": "object", "description": "Business verification applications" },
+    "/businessCampaigns/{campaignId}": { "schema": "object", "description": "Business campaign escrow records" },
+    "/posts/{postId}": { "schema": { "$ref": "#/entities/Post" }, "description": "Social feed posts" },
+    "/comments/{commentId}": { "schema": "object", "description": "Post comments and replies" },
+    "/reactions/{reactionId}": { "schema": "object", "description": "Deduplicated post reactions" },
+    "/savedPosts/{saveId}": { "schema": "object", "description": "User saved posts" },
+    "/stories/{storyId}": { "schema": "object", "description": "24-hour expiring stories" },
+    "/followers/{relId}": { "schema": "object", "description": "Follower edges" },
+    "/following/{relId}": { "schema": "object", "description": "Following edges" },
+    "/communities/{communityId}": { "schema": "object", "description": "Public and private communities" },
+    "/communityMembers/{memberId}": { "schema": "object", "description": "Community memberships" },
+    "/conversations/{conversationId}": { "schema": "object", "description": "One-to-one message threads" },
+    "/conversations/{conversationId}/messages/{messageId}": { "schema": "object", "description": "Encrypted-in-transit chat messages" },
+    "/notifications/{notificationId}": { "schema": "object", "description": "User notifications" },
+    "/tasks/{taskId}": { "schema": { "$ref": "#/entities/Task" }, "description": "Digital task marketplace listings" },
+    "/taskApplications/{applicationId}": { "schema": "object", "description": "Worker applications for tasks" },
+    "/taskSubmissions/{submissionId}": { "schema": "object", "description": "Submitted work evidence" },
+    "/taskDisputes/{disputeId}": { "schema": "object", "description": "Fair rejection disputes" },
+    "/creatorProfiles/{uid}": { "schema": "object", "description": "Creator monetization profile" },
+    "/creatorApplications/{uid}": { "schema": "object", "description": "Creator monetization applications" },
+    "/walletAccounts/{uid}": { "schema": { "$ref": "#/entities/WalletAccount" }, "description": "User BDT wallet summary" },
+    "/financialLedger/{transactionId}": { "schema": { "$ref": "#/entities/FinancialLedger" }, "description": "Immutable financial ledger" },
+    "/withdrawalRequests/{withdrawalId}": { "schema": { "$ref": "#/entities/WithdrawalRequest" }, "description": "Withdrawal requests" },
+    "/referralRecords/{recordId}": { "schema": "object", "description": "Promotional referral records" },
+    "/reports/{reportId}": { "schema": "object", "description": "Content and safety reports" },
+    "/adminAuditLogs/{logId}": { "schema": "object", "description": "Admin audit trail" },
+    "/platformSettings/{settingId}": { "schema": "object", "description": "Platform configuration" },
+    "/supportTickets/{ticketId}": { "schema": "object", "description": "User support tickets" }
+  }
+}

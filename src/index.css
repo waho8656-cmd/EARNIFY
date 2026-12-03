@@ -1,0 +1,145 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --earnify-primary: #2563EB;
+    --earnify-secondary: #3B82F6;
+    --earnify-violet: #7C3AED;
+    --earnify-cyan: #06B6D4;
+    --earnify-bg: #F5F7FB;
+    --earnify-card: #FFFFFF;
+    --earnify-text: #172033;
+    --earnify-muted: #64748B;
+    --earnify-border: #E7ECF3;
+    --earnify-success: #16A34A;
+    --earnify-warning: #F59E0B;
+    --earnify-danger: #DC2626;
+  }
+
+  html {
+    font-family: "DM Sans", "Hind Siliguri", system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+    font-variant-numeric: tabular-nums;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: "Plus Jakarta Sans", "Hind Siliguri", system-ui, -apple-system, sans-serif;
+    text-wrap: balance;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .font-bengali {
+    font-family: "Hind Siliguri", "DM Sans", system-ui, sans-serif;
+  }
+
+  .font-mono-num,
+  input[type="number"],
+  input[type="tel"],
+  input[type="date"],
+  input[type="time"] {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* Smooth hairline scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.45);
+}
+
+.earnify-badge-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.earnify-badge-wrap:hover {
+  transform: scale(1.12);
+}
+
+.earnify-badge-glow {
+  animation: badgeAuraPulse 3.6s ease-in-out infinite;
+}
+
+.earnify-badge-sheen {
+  -webkit-mask-image: url('/assets/earnify-blue-badge.png');
+  mask-image: url('/assets/earnify-blue-badge.png');
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  overflow: hidden;
+}
+
+.earnify-badge-sheen::after {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.55) 48%,
+    rgba(255, 255, 255, 0.85) 50%,
+    rgba(255, 255, 255, 0.55) 52%,
+    transparent 65%
+  );
+  transform: translateX(-120%) skewX(-18deg);
+  animation: badgeSheenSweep 3.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes badgeAuraPulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 2px rgba(37, 99, 235, 0.22));
+    transform: scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 7px rgba(59, 130, 246, 0.55));
+    transform: scale(1.035);
+  }
+}
+
+@keyframes badgeSheenSweep {
+  0%, 58% {
+    transform: translateX(-130%) skewX(-18deg);
+    opacity: 0;
+  }
+  65% {
+    opacity: 1;
+  }
+  92% {
+    transform: translateX(130%) skewX(-18deg);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(130%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

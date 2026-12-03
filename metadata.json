@@ -1,0 +1,6 @@
+{
+  "name": "EARNIFY",
+  "description": "EARNIFY — Connect. Create. Work. Earn. Bangladesh's unified social networking, digital task marketplace, creator monetization, business campaign hub, and transparent BDT wallet platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
